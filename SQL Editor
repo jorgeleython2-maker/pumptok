@@ -1,0 +1,13 @@
+-- Tabla de videos
+create table videos (
+  id uuid primary key default uuid_generate_v4(),
+  user_id uuid references auth.users not null,
+  video_url text not null,
+  thumbnail_url text,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- Permitir que todos lean
+alter table videos enable row level security;
+create policy "Videos públicos" on videos for select using (true);
+create policy "Usuarios suben sus videos" on videos for insert with check (auth.uid() = user_id);
